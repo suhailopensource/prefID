@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `package.json` lists the Node entry point in `sideEffects`, so Rollup, Vite and webpack no longer drop the `node:crypto` setup from ESM bundles. Those bundles threw "no secure random source found" on Node 14.18 to 18.
+
+### Changed
+
+- The "no secure random source found" error now points at the bundler settings that cause it.
+- CI bundles the package with Rollup and runs the result without `globalThis.crypto` (`npm run smoke:bundle`).
+
 ## [1.2.0] - 2026-10-11
 
 Opt-in additions only. Existing calls behave as in 1.1.2: for the same random
