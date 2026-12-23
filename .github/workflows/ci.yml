@@ -28,6 +28,10 @@ jobs:
       # Smoke-test the built package on every modern Node version, ESM + CJS.
       - run: npm run smoke
 
+      # Bundlers drop files that `sideEffects` does not list. The Node entry is
+      # one that must survive, or bundles have no random source on Node 18.
+      - run: npm run smoke:bundle
+
   # Node 14.18 and 16 are past EOL, and the build/test toolchain (vitest, tsup)
   # requires Node 18+, so they can't run the full job. Instead we build on a
   # modern Node, then switch to the legacy runtime and run the smoke against the

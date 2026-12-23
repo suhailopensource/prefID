@@ -32,8 +32,8 @@ export function universalProvider(length: number): Uint8Array {
   throw new Error(
     "prefid: no secure random source found. This environment exposes " +
       "neither `globalThis.crypto.getRandomValues` nor Node's `crypto` module. " +
-      "If you are on Node 18 ESM, import from the package's default entry so the " +
-      "Node-specific build is selected.",
+      "If this is a bundle for Node 18 or older, check that the bundler resolves " +
+      "the `node` export condition and keeps prefid's `sideEffects` files.",
   );
 }
 
