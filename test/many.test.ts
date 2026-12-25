@@ -155,3 +155,16 @@ describe("many() with strictPrefix", () => {
     }
   });
 });
+
+describe(".many() with a prefix that overlaps the separator", () => {
+  it("throws, also for an empty batch", () => {
+    for (const gen of [
+      createId({ separator: "::" }),
+      createSortableId({ separator: "::" }),
+    ]) {
+      expect(() => gen.many("ns:", 2)).toThrow(TypeError);
+      expect(() => gen.many("ns:", 0)).toThrow(TypeError);
+      expect(gen.many("ns", 2)).toHaveLength(2);
+    }
+  });
+});

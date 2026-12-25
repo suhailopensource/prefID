@@ -9,6 +9,7 @@ import {
   getTimestamp,
   getTimestampOrThrow,
   isId,
+  parseId,
   type PrefixedId,
   sortableId,
 } from "../src/index.js";
@@ -390,5 +391,46 @@ describe("createSortableId strictPrefix", () => {
 
   it("leaves default mode unchanged", () => {
     expect(createSortableId()("e vt").startsWith("e vt_")).toBe(true);
+  });
+});
+
+describe("prefixes and multi-character separators", () => {
+  it("rejects a prefix that ends with the start of the separator", () => {
+    expect(() => createSortableId({ separator: "--" })("evt-")).toThrow(
+      /must not end with the start of the separator/,
+    );
+  });
+
+  it("reads back every id it hands out, for random pairs", () => {
+    // A small linear congruential generator, so that every run tests the same pairs.
+    let seed = 52;
+    const next = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return Math.floor((seed / 2 ** 31) * n);
+    };
+    const text = (length: number) =>
+      Array.from({ length }, () => "ab:-_"[next(5)]).join("");
+
+    let accepted = 0;
+    let rejected = 0;
+    for (let i = 0; i < 5000; i++) {
+      const separator = text(1 + next(3));
+      const prefix = text(1 + next(4));
+      let value: string;
+      let sortable: string;
+      try {
+        value = createId({ separator })(prefix);
+        sortable = createSortableId({ separator })(prefix);
+      } catch {
+        rejected++;
+        continue;
+      }
+      accepted++;
+      const pair = `${prefix} + ${separator}`;
+      expect(parseId(value, separator)?.prefix, pair).toBe(prefix);
+      expect(getTimestamp(sortable, { separator }), pair).toBeDefined();
+    }
+    expect(accepted).toBeGreaterThan(1000);
+    expect(rejected).toBeGreaterThan(100);
   });
 });

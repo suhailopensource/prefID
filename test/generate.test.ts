@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createId, id } from "../src/index.js";
+import { createId, id, parseId } from "../src/index.js";
 
 describe("id()", () => {
   it("produces an id with the prefix and default separator", () => {
@@ -121,5 +121,33 @@ describe("strictPrefix", () => {
   it("leaves default mode unchanged", () => {
     expect(id("us er!ü").startsWith("us er!ü_")).toBe(true);
     expect(createId()("a".repeat(64)).startsWith("a".repeat(64))).toBe(true);
+  });
+});
+
+describe("prefixes that overlap a multi-character separator", () => {
+  it.each([
+    ["ns:", "::"],
+    ["org_", "__"],
+    ["evt-", "--"],
+    ["xa", "aa"],
+  ])("rejects %j with the separator %j", (prefix, separator) => {
+    expect(() => createId({ separator })(prefix)).toThrow(
+      /must not end with the start of the separator/,
+    );
+  });
+
+  it("rejects them in strict mode too", () => {
+    const gen = createId({ separator: "xx", strictPrefix: true });
+    expect(() => gen("ax")).toThrow(TypeError);
+  });
+
+  it("accepts a prefix that only shares a later character", () => {
+    const value = createId({ separator: "-_" })("x-");
+    expect(parseId(value, "-_")?.prefix).toBe("x-");
+  });
+
+  it("accepts every prefix without the separator when it is one character", () => {
+    expect(id("ns:").startsWith("ns:_")).toBe(true);
+    expect(createId({ separator: ":" })("ns-").startsWith("ns-:")).toBe(true);
   });
 });
