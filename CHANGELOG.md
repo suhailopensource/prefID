@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A prefix that ends with the start of a multi-character separator, like
+  `"ns:"` with `"::"`, now throws a `TypeError`. It used to produce IDs that
+  `parseId`, `getPrefix`, `isId` and `getTimestamp` could not read back.
+
 ## [1.2.0] - 2026-10-11
 
 Opt-in additions only. Existing calls behave as in 1.1.2: for the same random

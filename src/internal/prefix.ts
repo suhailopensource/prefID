@@ -14,6 +14,12 @@ export function assertValidPrefix(
       `prefid: prefix "${prefix}" must not contain the separator "${separator}".`,
     );
   }
+  // Otherwise the separator would be found too early when the ID is read back.
+  if (`${prefix}${separator}`.indexOf(separator) !== prefix.length) {
+    throw new TypeError(
+      `prefid: prefix "${prefix}" must not end with the start of the separator "${separator}".`,
+    );
+  }
   if (strict) {
     const bad = NON_ALPHANUMERIC.exec(prefix);
     if (bad) {
